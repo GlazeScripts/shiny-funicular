@@ -1,0 +1,338 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local StarterGui = game:GetService("StarterGui")
+local HttpService = game:GetService("HttpService")
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "TradeGui"
+gui.Parent = player:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+
+local function notify(title, text)
+    StarterGui:SetCore("SendNotification", {
+        Title = title,
+        Text = text,
+        Duration = 3
+    })
+end
+
+-- Loading Screen --
+local loadingFrame = Instance.new("Frame")
+loadingFrame.Size = UDim2.new(0, 500, 0, 120)
+loadingFrame.Position = UDim2.new(0.5, -250, 0.5, -60)
+loadingFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+loadingFrame.BorderSizePixel = 0
+loadingFrame.Parent = gui
+
+local loadGradient = Instance.new("UIGradient")
+loadGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 0, 0)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 150, 150))
+}
+loadGradient.Parent = loadingFrame
+
+local loadCorner = Instance.new("UICorner")
+loadCorner.CornerRadius = UDim.new(0, 12)
+loadCorner.Parent = loadingFrame
+
+local loadOutline = Instance.new("UIStroke")
+loadOutline.Thickness = 1
+loadOutline.Color = Color3.fromRGB(255, 255, 255)
+loadOutline.Parent = loadingFrame
+
+local glazeHubLabel = Instance.new("TextLabel")
+glazeHubLabel.Size = UDim2.new(1, 0, 0, 30)
+glazeHubLabel.Position = UDim2.new(0, 0, 0, 5)
+glazeHubLabel.BackgroundTransparency = 1
+glazeHubLabel.Text = "Glaze Hub"
+glazeHubLabel.Font = Enum.Font.GothamBold
+glazeHubLabel.TextSize = 24
+glazeHubLabel.TextColor3 = Color3.fromRGB(0, 255, 100)
+glazeHubLabel.Parent = loadingFrame
+
+local loadBarBG = Instance.new("Frame")
+loadBarBG.Size = UDim2.new(0.9, 0, 0, 25)
+loadBarBG.Position = UDim2.new(0.05, 0, 0, 45)
+loadBarBG.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+loadBarBG.BorderSizePixel = 0
+loadBarBG.Parent = loadingFrame
+
+local loadBarCorner = Instance.new("UICorner")
+loadBarCorner.CornerRadius = UDim.new(0, 8)
+loadBarCorner.Parent = loadBarBG
+
+local loadBar = Instance.new("Frame")
+loadBar.Size = UDim2.new(0, 0, 1, 0)
+loadBar.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
+loadBar.BorderSizePixel = 0
+loadBar.Parent = loadBarBG
+
+local loadBarCorner2 = Instance.new("UICorner")
+loadBarCorner2.CornerRadius = UDim.new(0, 8)
+loadBarCorner2.Parent = loadBar
+
+local percentageLabel = Instance.new("TextLabel")
+percentageLabel.Size = UDim2.new(1, 0, 1, 0)
+percentageLabel.BackgroundTransparency = 1
+percentageLabel.Text = "0%"
+percentageLabel.Font = Enum.Font.GothamBold
+percentageLabel.TextSize = 16
+percentageLabel.TextColor3 = Color3.new(1, 1, 1)
+percentageLabel.Parent = loadBarBG
+
+local subscribeLabel = Instance.new("TextLabel")
+subscribeLabel.Size = UDim2.new(1, 0, 0, 20)
+subscribeLabel.Position = UDim2.new(0, 0, 0, 80)
+subscribeLabel.BackgroundTransparency = 1
+subscribeLabel.Text = "Subscribe to GlazeOnTop"
+subscribeLabel.Font = Enum.Font.Gotham
+subscribeLabel.TextSize = 16
+subscribeLabel.TextColor3 = Color3.new(1, 1, 1)
+subscribeLabel.Parent = loadingFrame
+
+-- Main GUI --
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 300, 0, 200)
+mainFrame.Position = UDim2.new(0.5, -150, 0.4, -100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Visible = false
+mainFrame.BackgroundTransparency = 1
+mainFrame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = mainFrame
+
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 0, 0)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 150, 150))
+}
+gradient.Parent = mainFrame
+
+local outline = Instance.new("UIStroke")
+outline.Thickness = 1
+outline.Color = Color3.fromRGB(255, 255, 255)
+outline.Parent = mainFrame
+
+-- Title + Credits
+local titleBar = Instance.new("TextLabel")
+titleBar.Size = UDim2.new(1, -40, 0, 30)
+titleBar.Position = UDim2.new(0, 10, 0, 0)
+titleBar.BackgroundTransparency = 1
+titleBar.Text = "Trade Freezer  |  by GlazeOnTop"
+titleBar.Font = Enum.Font.GothamBold
+titleBar.TextSize = 16
+titleBar.TextColor3 = Color3.new(1, 1, 1)
+titleBar.TextXAlignment = Enum.TextXAlignment.Left
+titleBar.Parent = mainFrame
+
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0, 25, 0, 25)
+minimizeBtn.Position = UDim2.new(1, -35, 0, 3)
+minimizeBtn.Text = "-"
+minimizeBtn.Font = Enum.Font.GothamBold
+minimizeBtn.TextSize = 18
+minimizeBtn.TextColor3 = Color3.new(1, 1, 1)
+minimizeBtn.BackgroundTransparency = 1
+minimizeBtn.Parent = mainFrame
+
+-- Search bar
+local searchBox = Instance.new("TextBox")
+searchBox.Size = UDim2.new(0.6, 0, 0, 25)
+searchBox.Position = UDim2.new(0.05, 0, 0, 40)
+searchBox.PlaceholderText = "Enter Roblox username..."
+searchBox.Font = Enum.Font.Gotham
+searchBox.TextSize = 14
+searchBox.Text = ""
+searchBox.TextColor3 = Color3.new(1, 1, 1)
+searchBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+searchBox.Parent = mainFrame
+
+local boxCorner = Instance.new("UICorner")
+boxCorner.CornerRadius = UDim.new(0, 6)
+boxCorner.Parent = searchBox
+
+-- Profile display next to search bar
+local profileFrame = Instance.new("Frame")
+profileFrame.Size = UDim2.new(0, 120, 0, 80)
+profileFrame.Position = UDim2.new(0.67, 10, 0, 40) -- next to search bar
+profileFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+profileFrame.Parent = mainFrame
+
+local profileCorner = Instance.new("UICorner")
+profileCorner.CornerRadius = UDim.new(0, 8)
+profileCorner.Parent = profileFrame
+
+local profileOutline = Instance.new("UIStroke")
+profileOutline.Thickness = 1
+profileOutline.Color = Color3.fromRGB(255, 255, 255)
+profileOutline.Parent = profileFrame
+
+local avatarImage = Instance.new("ImageLabel")
+avatarImage.Size = UDim2.new(0, 64, 0, 64)
+avatarImage.Position = UDim2.new(0, 8, 0, 8)
+avatarImage.BackgroundTransparency = 1
+avatarImage.Parent = profileFrame
+
+local displayNameLabel = Instance.new("TextLabel")
+displayNameLabel.Size = UDim2.new(1, -72, 0, 20)
+displayNameLabel.Position = UDim2.new(0, 74, 0, 8)
+displayNameLabel.BackgroundTransparency = 1
+displayNameLabel.Font = Enum.Font.GothamBold
+displayNameLabel.TextSize = 14
+displayNameLabel.TextColor3 = Color3.new(1, 1, 1)
+displayNameLabel.TextXAlignment = Enum.TextXAlignment.Left
+displayNameLabel.Text = "Display Name"
+displayNameLabel.Parent = profileFrame
+
+local usernameLabel = Instance.new("TextLabel")
+usernameLabel.Size = UDim2.new(1, -72, 0, 20)
+usernameLabel.Position = UDim2.new(0, 74, 0, 32)
+usernameLabel.BackgroundTransparency = 1
+usernameLabel.Font = Enum.Font.Gotham
+usernameLabel.TextSize = 12
+usernameLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+usernameLabel.TextXAlignment = Enum.TextXAlignment.Left
+usernameLabel.Text = "Username"
+usernameLabel.Parent = profileFrame
+
+-- Buttons
+local freezeBtn = Instance.new("TextButton")
+freezeBtn.Size = UDim2.new(0.4, 0, 0, 35)
+freezeBtn.Position = UDim2.new(0.05, 0, 0, 130)
+freezeBtn.Text = "Freeze Trade ❄️"
+freezeBtn.Font = Enum.Font.GothamBold
+freezeBtn.TextSize = 14
+freezeBtn.TextColor3 = Color3.new(1, 1, 1)
+freezeBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 255)
+freezeBtn.Parent = mainFrame
+
+local freezeCorner = Instance.new("UICorner")
+freezeCorner.CornerRadius = UDim.new(0, 6)
+freezeCorner.Parent = freezeBtn
+
+local autoBtn = Instance.new("TextButton")
+autoBtn.Size = UDim2.new(0.4, 0, 0, 35)
+autoBtn.Position = UDim2.new(0.55, 0, 0, 130)
+autoBtn.Text = "Auto Accept 🔁"
+autoBtn.Font = Enum.Font.GothamBold
+autoBtn.TextSize = 14
+autoBtn.TextColor3 = Color3.new(1, 1, 1)
+autoBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+autoBtn.Parent = mainFrame
+
+local autoCorner = Instance.new("UICorner")
+autoCorner.CornerRadius = UDim.new(0, 6)
+autoCorner.Parent = autoBtn
+
+-- Button functionality
+freezeBtn.MouseButton1Click:Connect(function()
+    notify("Trade Freezer", "Trade completely frozen!")
+end)
+
+autoBtn.MouseButton1Click:Connect(function()
+    notify("Trade Freezer", "Auto-accept toggled!")
+end)
+
+-- Minimize/slide feature
+local isMinimized = false
+local fullHeight = 200
+local minimizedHeight = 35
+
+local function slideChildren(up)
+    local direction = up and -90 or 0
+    local time = 0.3
+    for _, child in ipairs({searchBox, profileFrame, freezeBtn, autoBtn}) do
+        TweenService:Create(child, TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Position = UDim2.new(child.Position.X.Scale, child.Position.X.Offset, 0, child.Position.Y.Offset + direction)
+        }):Play()
+        child.Visible = not up
+    end
+end
+
+minimizeBtn.MouseButton1Click:Connect(function()
+    if not isMinimized then
+        slideChildren(true)
+        TweenService:Create(mainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = UDim2.new(0, 300, 0, minimizedHeight)}):Play()
+        isMinimized = true
+    else
+        TweenService:Create(mainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = UDim2.new(0, 300, 0, fullHeight)}):Play()
+        wait(0.05)
+        slideChildren(false)
+        isMinimized = false
+    end
+end)
+
+-- Fetch profile info from Roblox API
+local function fetchProfile(username)
+    local success, response = pcall(function()
+        return game:HttpGet("https://api.roblox.com/users/get-by-username?username="..username)
+    end)
+    if success then
+        local data = HttpService:JSONDecode(response)
+        if data and data.Id then
+            local userId = data.Id
+            local thumbUrl = "https://www.roblox.com/headshot-thumbnail/image?userId="..userId.."&size=48x48&format=png"
+            avatarImage.Image = thumbUrl
+            displayNameLabel.Text = data.Username -- Roblox API returns username here
+            usernameLabel.Text = "UserID: "..userId
+        else
+            avatarImage.Image = ""
+            displayNameLabel.Text = "User not found"
+            usernameLabel.Text = ""
+        end
+    else
+        avatarImage.Image = ""
+        displayNameLabel.Text = "Error fetching"
+        usernameLabel.Text = ""
+    end
+end
+
+-- Update profile when done searching (press Enter or lose focus)
+searchBox.FocusLost:Connect(function(enterPressed)
+    if searchBox.Text ~= "" and (enterPressed or not enterPressed) then
+        fetchProfile(searchBox.Text)
+    end
+end)
+
+-- Loading animation
+spawn(function()
+    for i = 0, 100 do
+        loadBar.Size = UDim2.new(i/100, 0, 1, 0)
+        percentageLabel.Text = i .. "%"
+        wait(8/100) -- total 8 seconds
+    end
+
+    for _, obj in ipairs(loadingFrame:GetDescendants()) do
+        if obj:IsA("TextLabel") then
+            TweenService:Create(obj, TweenInfo.new(1), {TextTransparency = 1}):Play()
+        elseif obj:IsA("Frame") then
+            TweenService:Create(obj, TweenInfo.new(1), {BackgroundTransparency = 1}):Play()
+        elseif obj:IsA("UIStroke") then
+            TweenService:Create(obj, TweenInfo.new(1), {Transparency = 1}):Play()
+        end
+    end
+    TweenService:Create(loadingFrame, TweenInfo.new(1), {BackgroundTransparency = 1}):Play()
+
+    wait(1.2)
+    loadingFrame:Destroy()
+
+    mainFrame.Visible = true
+    mainFrame.BackgroundTransparency = 1
+    TweenService:Create(mainFrame, TweenInfo.new(1), {BackgroundTransparency = 0}):Play()
+
+    for _, obj in ipairs(mainFrame:GetDescendants()) do
+        if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+            obj.TextTransparency = 1
+            TweenService:Create(obj, TweenInfo.new(0.8), {TextTransparency = 0}):Play()
+        elseif obj:IsA("Frame") then
+            obj.BackgroundTransparency = 1
+            TweenService:Create(obj, TweenInfo.new(0.8), {BackgroundTransparency = 0}):Play()
+        end
+    end
+end)
